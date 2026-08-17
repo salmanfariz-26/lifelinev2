@@ -35,7 +35,10 @@ export const MOCK_SCENARIOS: MockScenario[] = [
       severeBreathlessness: true,
       suddenWeaknessOrSpeechLoss: false,
       uncontrolledBleeding: false,
-      lossOfConsciousness: false
+      lossOfConsciousness: false,
+      severeAllergicReaction: false,
+      seizureOrConvulsion: false,
+      suspectedPoisoningOrOverdose: false
     },
     medicalHistory: ['Hypertension (5 years)', 'Smoker'],
     vitals: {
@@ -72,7 +75,10 @@ export const MOCK_SCENARIOS: MockScenario[] = [
       severeBreathlessness: false,
       suddenWeaknessOrSpeechLoss: false,
       uncontrolledBleeding: false,
-      lossOfConsciousness: false
+      lossOfConsciousness: false,
+      severeAllergicReaction: false,
+      seizureOrConvulsion: false,
+      suspectedPoisoningOrOverdose: false
     },
     medicalHistory: ['No known prior chronic illnesses', 'Up to date with basic vaccinations'],
     vitals: {
@@ -107,7 +113,10 @@ export const MOCK_SCENARIOS: MockScenario[] = [
       severeBreathlessness: false,
       suddenWeaknessOrSpeechLoss: false,
       uncontrolledBleeding: false,
-      lossOfConsciousness: false
+      lossOfConsciousness: false,
+      severeAllergicReaction: false,
+      seizureOrConvulsion: false,
+      suspectedPoisoningOrOverdose: false
     },
     medicalHistory: ['N/A'],
     vitals: {
@@ -141,7 +150,10 @@ export const MOCK_SCENARIOS: MockScenario[] = [
       severeBreathlessness: false,
       suddenWeaknessOrSpeechLoss: false,
       uncontrolledBleeding: false,
-      lossOfConsciousness: false
+      lossOfConsciousness: false,
+      severeAllergicReaction: false,
+      seizureOrConvulsion: false,
+      suspectedPoisoningOrOverdose: false
     },
     medicalHistory: ['No chronic conditions'],
     vitals: {
@@ -177,7 +189,10 @@ export const MOCK_SCENARIOS: MockScenario[] = [
       severeBreathlessness: false,
       suddenWeaknessOrSpeechLoss: false,
       uncontrolledBleeding: false,
-      lossOfConsciousness: false
+      lossOfConsciousness: false,
+      severeAllergicReaction: false,
+      seizureOrConvulsion: false,
+      suspectedPoisoningOrOverdose: false
     },
     medicalHistory: ['Type 2 Diabetes Mellitus (12 years)', 'Peripheral Neuropathy'],
     vitals: {
@@ -213,7 +228,10 @@ export const MOCK_SCENARIOS: MockScenario[] = [
       severeBreathlessness: false,
       suddenWeaknessOrSpeechLoss: false,
       uncontrolledBleeding: false,
-      lossOfConsciousness: false
+      lossOfConsciousness: false,
+      severeAllergicReaction: false,
+      seizureOrConvulsion: false,
+      suspectedPoisoningOrOverdose: false
     },
     medicalHistory: ['None'],
     vitals: {
@@ -249,7 +267,10 @@ export const MOCK_SCENARIOS: MockScenario[] = [
       severeBreathlessness: false,
       suddenWeaknessOrSpeechLoss: false,
       uncontrolledBleeding: false,
-      lossOfConsciousness: false
+      lossOfConsciousness: false,
+      severeAllergicReaction: false,
+      seizureOrConvulsion: false,
+      suspectedPoisoningOrOverdose: false
     },
     medicalHistory: ['Primary Hypothyroidism (3 years on maintenance levothyroxine)'],
     vitals: {
@@ -285,7 +306,10 @@ export const MOCK_SCENARIOS: MockScenario[] = [
       severeBreathlessness: false,
       suddenWeaknessOrSpeechLoss: false,
       uncontrolledBleeding: false,
-      lossOfConsciousness: false
+      lossOfConsciousness: false,
+      severeAllergicReaction: false,
+      seizureOrConvulsion: false,
+      suspectedPoisoningOrOverdose: false
     },
     medicalHistory: ['Mild hyperlipidemia'],
     vitals: {

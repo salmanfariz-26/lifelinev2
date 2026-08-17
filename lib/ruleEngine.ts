@@ -132,6 +132,91 @@ export class HardcodedRuleEngine {
   }
 
   /**
+   * Rule RF_ALLERGY_001: Severe Acute Allergic Reaction / Anaphylaxis
+   * Clinical Risk: Acute Anaphylactic Shock, Airway Angioedema, Bronchospasm.
+   */
+  private static evaluateAllergicReactionRisk(input: PatientIntakeInput): RedFlagRuleResult {
+    const text = (input.chiefComplaintText + ' ' + (input.originalVoiceTranscript || '')).toLowerCase();
+    
+    const flaggedInScreening = Boolean(input.redFlagsScreening?.severeAllergicReaction);
+
+    const allergyKeywords = [
+      'anaphylaxis', 'severe allergy', 'allergic reaction', 'lip swelling', 
+      'swelling of lips', 'tongue swelling', 'swollen tongue', 'throat swelling', 
+      'throat closing', 'swollen throat', 'face swelling', 'facial swelling',
+      'difficulty swallowing', 'hives and breathing', 'peanut allergy reaction',
+      'bee sting reaction', 'ஒவ்வாமை', 'முகம் வீக்கம்', 'தொண்டை வீக்கம்', 'நாக்கு வீக்கம்'
+    ];
+
+    const keywordHit = allergyKeywords.some(kw => text.includes(kw));
+    const isTriggered = flaggedInScreening || keywordHit;
+
+    return {
+      ruleId: 'RF_ALLERGY_001',
+      ruleName: 'Severe Allergic Reaction / Anaphylaxis Screen',
+      description: 'Acute swelling of lips, tongue, throat, or face with airway compromise or swallowing difficulty.',
+      triggered: isTriggered,
+      clinicalRisk: 'High risk of acute anaphylactic shock and airway obstruction. Immediate IM epinephrine and airway readiness required.'
+    };
+  }
+
+  /**
+   * Rule RF_SEIZURE_001: Acute Seizure / Convulsion / Status Epilepticus
+   * Clinical Risk: Status Epilepticus, Acute Cerebral Hypoxia, Post-ictal Airway Obstruction.
+   */
+  private static evaluateSeizureRisk(input: PatientIntakeInput): RedFlagRuleResult {
+    const text = (input.chiefComplaintText + ' ' + (input.originalVoiceTranscript || '')).toLowerCase();
+    
+    const flaggedInScreening = Boolean(input.redFlagsScreening?.seizureOrConvulsion);
+
+    const seizureKeywords = [
+      'active seizure', 'continuous seizure', 'repeated seizures', 'convulsion', 
+      'convulsions', 'fits now', 'shaking uncontrollably', 'status epilepticus', 
+      'tonic clonic', 'grand mal', 'seizure not stopping', 'jerking body',
+      'வலிப்பு', 'தொடர் வலிப்பு', 'ஜன்னி'
+    ];
+
+    const keywordHit = seizureKeywords.some(kw => text.includes(kw));
+    const isTriggered = flaggedInScreening || keywordHit;
+
+    return {
+      ruleId: 'RF_SEIZURE_001',
+      ruleName: 'Acute Seizure / Status Epilepticus Screen',
+      description: 'Active seizure/convulsion, repeated seizures, or seizure without normal post-ictal recovery.',
+      triggered: isTriggered,
+      clinicalRisk: 'High risk of status epilepticus and cerebral injury. Immediate airway protection and anticonvulsant triage required.'
+    };
+  }
+
+  /**
+   * Rule RF_TOX_001: Suspected Poisoning / Acute Overdose / Toxic Exposure
+   * Clinical Risk: Acute Systemic Toxicity, Multi-organ Failure, Respiratory Arrest.
+   */
+  private static evaluatePoisoningRisk(input: PatientIntakeInput): RedFlagRuleResult {
+    const text = (input.chiefComplaintText + ' ' + (input.originalVoiceTranscript || '')).toLowerCase();
+    
+    const flaggedInScreening = Boolean(input.redFlagsScreening?.suspectedPoisoningOrOverdose);
+
+    const toxKeywords = [
+      'poisoning', 'poisoned', 'swallowed poison', 'overdose', 'overdosed', 
+      'medication overdose', 'pills overdose', 'harmful substance', 'toxic exposure', 
+      'chemical exposure', 'ingested pesticide', 'rat poison', 'bleach ingestion',
+      'chemical ingestion', 'drug toxicity', 'விஷம்', 'அளவுக்கு அதிகமான மருந்து', 'நஞ்சு'
+    ];
+
+    const keywordHit = toxKeywords.some(kw => text.includes(kw));
+    const isTriggered = flaggedInScreening || keywordHit;
+
+    return {
+      ruleId: 'RF_TOX_001',
+      ruleName: 'Suspected Poisoning / Acute Overdose Screen',
+      description: 'Suspected poisoning, acute pharmaceutical overdose, or hazardous chemical exposure.',
+      triggered: isTriggered,
+      clinicalRisk: 'High risk of acute systemic poisoning and metabolic collapse. Immediate toxico-surveillance and antidote triage required.'
+    };
+  }
+
+  /**
    * Main Layer 1 Evaluation function
    */
   public static evaluate(input: PatientIntakeInput): Layer1RuleOutput {
@@ -140,6 +225,9 @@ export class HardcodedRuleEngine {
       this.evaluateNeurologicalRisk(input),
       this.evaluateRespiratoryRisk(input),
       this.evaluateHemorrhageRisk(input),
+      this.evaluateAllergicReactionRisk(input),
+      this.evaluateSeizureRisk(input),
+      this.evaluatePoisoningRisk(input),
     ];
 
     const triggeredRules = rules.filter(r => r.triggered);

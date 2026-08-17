@@ -119,6 +119,72 @@ class HardcodedRuleEngine:
             clinical_risk="Hemorrhagic shock and acute exsanguination risk."
         )
 
+    @staticmethod
+    def evaluate_allergy(input_data: Dict[str, Any]) -> RedFlagRuleResult:
+        text = str(input_data.get("chief_complaint_text", "")).lower() + " " + str(input_data.get("original_voice_transcript", "")).lower()
+        screening = input_data.get("red_flags_screening", {})
+        flagged = bool(screening.get("severe_allergic_reaction", False) or screening.get("severeAllergicReaction", False))
+        
+        keywords = [
+            "anaphylaxis", "allergic reaction", "swelling of lips", "swelling of tongue",
+            "throat swelling", "facial swelling", "difficulty swallowing", "hives and breathing",
+            "ஒவ்வாமை", "முகம் வீக்கம்", "தொண்டை வீக்கம்"
+        ]
+        keyword_hit = any(kw in text for kw in keywords)
+        is_triggered = flagged or keyword_hit
+        
+        return RedFlagRuleResult(
+            rule_id="RF_ALLERGY_001",
+            rule_name="Severe Allergic Reaction / Anaphylaxis Risk",
+            description="Acute swelling of lips, tongue, throat, or face with respiratory or swallowing compromise.",
+            triggered=is_triggered,
+            clinical_risk="Immediate risk of anaphylactic shock and airway closure."
+        )
+
+    @staticmethod
+    def evaluate_seizure(input_data: Dict[str, Any]) -> RedFlagRuleResult:
+        text = str(input_data.get("chief_complaint_text", "")).lower() + " " + str(input_data.get("original_voice_transcript", "")).lower()
+        screening = input_data.get("red_flags_screening", {})
+        flagged = bool(screening.get("seizure_or_convulsion", False) or screening.get("seizureOrConvulsion", False))
+        
+        keywords = [
+            "active seizure", "convulsion", "repeated seizures", "fits now",
+            "status epilepticus", "tonic clonic", "shaking uncontrollably",
+            "வலிப்பு", "ஜன்னி"
+        ]
+        keyword_hit = any(kw in text for kw in keywords)
+        is_triggered = flagged or keyword_hit
+        
+        return RedFlagRuleResult(
+            rule_id="RF_SEIZURE_001",
+            rule_name="Acute Seizure / Status Epilepticus Risk",
+            description="Active seizure, repeated seizures, or prolonged post-ictal state.",
+            triggered=is_triggered,
+            clinical_risk="High risk of status epilepticus and cerebral hypoxia."
+        )
+
+    @staticmethod
+    def evaluate_poisoning(input_data: Dict[str, Any]) -> RedFlagRuleResult:
+        text = str(input_data.get("chief_complaint_text", "")).lower() + " " + str(input_data.get("original_voice_transcript", "")).lower()
+        screening = input_data.get("red_flags_screening", {})
+        flagged = bool(screening.get("suspected_poisoning_or_overdose", False) or screening.get("suspectedPoisoningOrOverdose", False))
+        
+        keywords = [
+            "poisoning", "poisoned", "overdose", "medication overdose",
+            "pills overdose", "toxic exposure", "chemical ingestion",
+            "விஷம்", "அளவுக்கு அதிகமான மருந்து"
+        ]
+        keyword_hit = any(kw in text for kw in keywords)
+        is_triggered = flagged or keyword_hit
+        
+        return RedFlagRuleResult(
+            rule_id="RF_TOX_001",
+            rule_name="Suspected Poisoning / Acute Overdose Risk",
+            description="Suspected poisoning, acute pharmaceutical overdose, or hazardous exposure.",
+            triggered=is_triggered,
+            clinical_risk="Acute systemic toxicity and respiratory/cardiovascular collapse."
+        )
+
     @classmethod
     def evaluate(cls, input_data: Dict[str, Any]) -> Layer1RuleOutput:
         results = [
@@ -126,6 +192,9 @@ class HardcodedRuleEngine:
             cls.evaluate_neurological(input_data),
             cls.evaluate_respiratory(input_data),
             cls.evaluate_hemorrhage(input_data),
+            cls.evaluate_allergy(input_data),
+            cls.evaluate_seizure(input_data),
+            cls.evaluate_poisoning(input_data),
         ]
         
         triggered = [r for r in results if r.triggered]

@@ -10,41 +10,56 @@ module.exports = {
     extend: {
       colors: {
         brand: {
-          50: '#F0FAF8',
-          100: '#D7F1ED',
-          200: '#B0E3DC',
-          500: '#159A8A',
-          600: '#0F8375',
-          700: '#0E7469',
-          800: '#0C5A52',
-          900: '#09423C',
+          50: '#EFF6FF',
+          100: '#DBEAFE',
+          200: '#BFDBFE',
+          300: '#93C5FD',
+          400: '#60A5FA',
+          500: '#3B82F6',
+          600: '#2563EB',
+          700: '#1D4ED8',
+          800: '#1E40AF',
+          900: '#1E3A8A',
+        },
+        accent: {
+          50: '#ECFEFF',
+          100: '#CFFAFE',
+          200: '#A5F3FC',
+          300: '#67E8F9',
+          400: '#22D3EE',
+          500: '#06B6D4',
+          600: '#0891B2',
+          700: '#0E7490',
+          800: '#155E75',
+          900: '#164E63',
         },
         triage: {
           emergency: {
             bg: '#FEF2F2',
             text: '#B42318',
             border: '#FECACA',
-            dark: '#991B1B',
+            dark: '#DC2626',
             badge: '#FEE2E2',
           },
           sameday: {
             bg: '#FFF7ED',
             text: '#C2410C',
             border: '#FED7AA',
-            dark: '#9A3412',
+            dark: '#F59E0B',
             badge: '#FFEDD5',
           },
           routine: {
             bg: '#F0FDF4',
             text: '#15803D',
             border: '#BBF7D0',
-            dark: '#166534',
+            dark: '#16A34A',
             badge: '#DCFCE7',
           }
         },
         surface: {
-          subtle: '#F8FAF9',
-          border: '#E2E8E5',
+          subtle: '#F8FAFC',
+          secondary: '#F1F5F9',
+          border: '#E2E8F0',
           card: '#FFFFFF',
           muted: '#64748B'
         }
@@ -58,8 +73,8 @@ module.exports = {
       },
       boxShadow: {
         'soft': '0 2px 10px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02)',
-        'card': '0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.03)',
-        'elevated': '0 10px 30px -4px rgba(21, 154, 138, 0.12), 0 4px 12px -2px rgba(0, 0, 0, 0.04)',
+        'card': '0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.02)',
+        'elevated': '0 10px 30px -4px rgba(37, 99, 235, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.04)',
       },
       animation: {
         'pulse-subtle': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',

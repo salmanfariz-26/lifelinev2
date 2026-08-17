@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import VoiceRecorder from '@/components/VoiceRecorder';
 import { LanguageCode, PatientIntakeInput, TriageResult } from '@/lib/types';
 import { HybridTriageEngine } from '@/lib/triageEngine';
+import { addToPersistedQueue } from '@/lib/queueStore';
 import { 
   HeartPulse, ShieldAlert, ArrowRight, ArrowLeft, Check, 
   Sparkles, AlertCircle, Volume2, User, Clock, Heart, 
@@ -26,14 +27,18 @@ export default function PatientIntakePage() {
   const [severityRating, setSeverityRating] = useState<number>(5);
   const [functionalImpact, setFunctionalImpact] = useState('');
   
-  // Red Flag Screenings
+  // Red Flag Screenings (8 Critical Safety Categories)
   const [redFlags, setRedFlags] = useState({
     chestPainOrPressure: false,
     severeBreathlessness: false,
     suddenWeaknessOrSpeechLoss: false,
     uncontrolledBleeding: false,
-    lossOfConsciousness: false
+    lossOfConsciousness: false,
+    severeAllergicReaction: false,
+    seizureOrConvulsion: false,
+    suspectedPoisoningOrOverdose: false
   });
+  const [noneOfAboveSelected, setNoneOfAboveSelected] = useState(false);
 
   // History & Vitals
   const [selectedHistory, setSelectedHistory] = useState<string[]>([]);
@@ -76,6 +81,9 @@ export default function PatientIntakePage() {
       rfNeuro: 'Sudden weakness in face/arm, slurred speech, or loss of balance',
       rfBleed: 'Uncontrolled heavy bleeding or vomiting blood',
       rfFaint: 'Loss of consciousness, fainting, or sudden collapse',
+      rfAllergy: 'Sudden swelling of the lips, tongue, throat, or face with difficulty breathing or swallowing',
+      rfSeizure: 'Seizure or convulsion happening now, repeated seizures, or seizure without normal recovery',
+      rfTox: 'Suspected poisoning, medication overdose, or harmful substance exposure',
       noneOfAbove: 'None of these critical symptoms apply to me',
       nextButton: 'Continue',
       backButton: 'Back',
@@ -117,6 +125,9 @@ export default function PatientIntakePage() {
       rfNeuro: 'திடீர் பக்கவாதம், முகம்/கை பலவீனம், பேச்சு குளறல்',
       rfBleed: 'அதிக ரத்தப்போக்கு அல்லது ரத்தம் கக்குதல்',
       rfFaint: 'திடீர் மயக்கம் அல்லது சுயநினைவு இழப்பு',
+      rfAllergy: 'உதடுகள், நாக்கு, தொண்டை அல்லது முகத்தில் திடீர் வீக்கம் மற்றும் மூச்சுத்திணறல் / விழுங்குவதில் சிரமம்',
+      rfSeizure: 'தற்போது ஏற்படும் வலிப்பு, தொடர் வலிப்புகள் அல்லது இயல்பு நிலைக்கு திரும்பாத வலிப்பு',
+      rfTox: 'விஷமுறிவு / விஷம் அருந்துதல், அளவுக்கு அதிகமான மருந்து உட்கொள்ளுதல் அல்லது ஆபத்தான நச்சுப் பொருள் பாதிப்பு',
       noneOfAbove: 'மேற்கண்ட அவசர அறிகுறிகள் எதுவும் எனக்கு இல்லை',
       nextButton: 'அடுத்து',
       backButton: 'பின்செல்க',
@@ -147,7 +158,27 @@ export default function PatientIntakePage() {
   };
 
   const toggleRedFlag = (key: keyof typeof redFlags) => {
-    setRedFlags(prev => ({ ...prev, [key]: !prev[key] }));
+    setRedFlags(prev => {
+      const nextVal = !prev[key];
+      if (nextVal) {
+        setNoneOfAboveSelected(false);
+      }
+      return { ...prev, [key]: nextVal };
+    });
+  };
+
+  const handleNoneOfAbove = () => {
+    setNoneOfAboveSelected(true);
+    setRedFlags({
+      chestPainOrPressure: false,
+      severeBreathlessness: false,
+      suddenWeaknessOrSpeechLoss: false,
+      uncontrolledBleeding: false,
+      lossOfConsciousness: false,
+      severeAllergicReaction: false,
+      seizureOrConvulsion: false,
+      suspectedPoisoningOrOverdose: false
+    });
   };
 
   const toggleHistoryItem = (item: string) => {
@@ -187,9 +218,14 @@ export default function PatientIntakePage() {
     try {
       // Evaluate via Hybrid Triage Engine
       const result = await HybridTriageEngine.evaluateIntake(payload);
+
+      // Persist to shared localStorage queue so the Doctor Dashboard
+      // can immediately display this patient after navigation.
+      addToPersistedQueue(result);
+
       setTriageResult(result);
 
-      // Also persist to API route
+      // Also fire-and-forget to the API route (for audit / future DB integration)
       try {
         await fetch('/api/triage', {
           method: 'POST',
@@ -208,9 +244,9 @@ export default function PatientIntakePage() {
     <div className="max-w-3xl mx-auto px-4 py-6 sm:py-8 space-y-6">
       
       {/* Top Header & Language Selector */}
-      <div className="flex items-center justify-between bg-white p-4 rounded-2xl border border-[#E2E8E5] shadow-card">
+      <div className="flex items-center justify-between bg-white p-4 rounded-2xl border border-slate-200 shadow-card">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-teal-50 text-teal-700 border border-teal-100">
+          <div className="p-2.5 rounded-xl bg-blue-50 text-blue-700 border border-blue-100">
             <HeartPulse className="w-6 h-6" />
           </div>
           <div>
@@ -223,9 +259,9 @@ export default function PatientIntakePage() {
         <button
           type="button"
           onClick={() => setLanguage(language === 'en' ? 'ta' : 'en')}
-          className="px-3.5 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100/80 text-teal-800 font-bold text-xs border border-teal-200 shadow-2xs transition-all flex items-center gap-1.5"
+          className="px-3.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100/80 text-blue-800 font-bold text-xs border border-blue-200 shadow-2xs transition-all flex items-center gap-1.5"
         >
-          <Volume2 className="w-3.5 h-3.5 text-teal-600" />
+          <Volume2 className="w-3.5 h-3.5 text-blue-600" />
           {t.languageToggle}
         </button>
       </div>
@@ -238,17 +274,17 @@ export default function PatientIntakePage() {
 
       {/* Main Flow or Completed Screen */}
       {!triageResult ? (
-        <div className="bg-white rounded-2xl border border-[#E2E8E5] shadow-card overflow-hidden">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-card overflow-hidden">
           
           {/* Progress Bar Header */}
           <div className="px-6 pt-5 pb-3 border-b border-slate-100 bg-slate-50/50">
             <div className="flex items-center justify-between text-xs font-semibold text-slate-600 mb-2">
               <span>{t.stepProgress(currentStep, 5)}</span>
-              <span className="text-teal-700 font-bold">{Math.round((currentStep / 5) * 100)}% Completed</span>
+              <span className="text-blue-700 font-bold">{Math.round((currentStep / 5) * 100)}% Completed</span>
             </div>
             <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
               <div 
-                className="h-full bg-gradient-to-r from-teal-500 to-teal-600 transition-all duration-300 rounded-full"
+                className="h-full bg-gradient-to-r from-blue-600 to-cyan-500 transition-all duration-300 rounded-full"
                 style={{ width: `${(currentStep / 5) * 100}%` }}
               />
             </div>
@@ -275,7 +311,7 @@ export default function PatientIntakePage() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="e.g. Ramesh Kumar"
-                      className="w-full text-xs p-2.5 rounded-lg border border-slate-300 bg-white"
+                      className="w-full text-xs p-2.5 rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                     />
                   </div>
                   <div>
@@ -286,7 +322,7 @@ export default function PatientIntakePage() {
                       type="number"
                       value={age}
                       onChange={(e) => setAge(Math.max(0, Number(e.target.value)))}
-                      className="w-full text-xs p-2.5 rounded-lg border border-slate-300 bg-white"
+                      className="w-full text-xs p-2.5 rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       min={0}
                       max={120}
                     />
@@ -303,7 +339,7 @@ export default function PatientIntakePage() {
                           onClick={() => setSex(s)}
                           className={`py-2 text-xs font-bold rounded-lg border text-center transition-all ${
                             sex === s
-                              ? 'bg-teal-600 text-white border-teal-600 shadow-2xs'
+                              ? 'bg-blue-600 text-white border-blue-600 shadow-2xs'
                               : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                           }`}
                         >
@@ -330,7 +366,7 @@ export default function PatientIntakePage() {
                     onChange={(e) => setChiefComplaint(e.target.value)}
                     placeholder={language === 'ta' ? 'உங்கள் அறிகுறிகளை விவரிக்கவும்...' : 'Describe what symptoms you have...'}
                     rows={2}
-                    className="w-full text-sm p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                    className="w-full text-sm p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white"
                   />
                 </div>
               </div>
@@ -359,11 +395,11 @@ export default function PatientIntakePage() {
                       onClick={() => setDuration(dur.label)}
                       className={`p-4 rounded-xl border text-center transition-all ${
                         duration === dur.label
-                          ? 'bg-teal-50 border-teal-600 text-teal-900 ring-2 ring-teal-500 font-bold shadow-xs'
+                          ? 'bg-blue-50 border-blue-600 text-blue-900 ring-2 ring-blue-500 font-bold shadow-xs'
                           : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700'
                       }`}
                     >
-                      <Clock className="w-5 h-5 mx-auto mb-1.5 text-teal-600" />
+                      <Clock className="w-5 h-5 mx-auto mb-1.5 text-blue-600" />
                       <div className="text-xs font-bold">{language === 'ta' ? dur.ta : dur.label}</div>
                     </button>
                   ))}
@@ -377,7 +413,7 @@ export default function PatientIntakePage() {
                     type="text"
                     value={duration}
                     onChange={(e) => setDuration(e.target.value)}
-                    className="w-full text-sm p-3 rounded-xl border border-slate-300 bg-white"
+                    className="w-full text-sm p-3 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   />
                 </div>
               </div>
@@ -395,7 +431,7 @@ export default function PatientIntakePage() {
                 <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200 text-center space-y-4">
                   <div className="flex items-center justify-between text-xs font-bold text-slate-500 uppercase">
                     <span>1 (Mild / லேசானது)</span>
-                    <span className="text-2xl font-black text-teal-700 px-4 py-1 bg-white rounded-xl border border-teal-200 shadow-xs">
+                    <span className="text-2xl font-black text-blue-700 px-4 py-1 bg-white rounded-xl border border-blue-200 shadow-xs">
                       {severityRating} / 10
                     </span>
                     <span>10 (Unbearable / மிகக் கடுமையானது)</span>
@@ -407,12 +443,12 @@ export default function PatientIntakePage() {
                     max={10}
                     value={severityRating}
                     onChange={(e) => setSeverityRating(Number(e.target.value))}
-                    className="w-full h-3 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-teal-600"
+                    className="w-full h-3 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
                   />
 
                   <div className="grid grid-cols-5 gap-1 text-[11px] font-bold text-slate-600">
                     <span className={severityRating <= 2 ? 'text-emerald-700 font-extrabold' : ''}>1-2 Mild</span>
-                    <span className={severityRating >= 3 && severityRating <= 4 ? 'text-teal-700 font-extrabold' : ''}>3-4 Moderate</span>
+                    <span className={severityRating >= 3 && severityRating <= 4 ? 'text-blue-700 font-extrabold' : ''}>3-4 Moderate</span>
                     <span className={severityRating >= 5 && severityRating <= 6 ? 'text-amber-700 font-extrabold' : ''}>5-6 Distressing</span>
                     <span className={severityRating >= 7 && severityRating <= 8 ? 'text-orange-700 font-extrabold' : ''}>7-8 Severe</span>
                     <span className={severityRating >= 9 ? 'text-rose-700 font-extrabold' : ''}>9-10 Critical</span>
@@ -428,7 +464,7 @@ export default function PatientIntakePage() {
                     value={functionalImpact}
                     onChange={(e) => setFunctionalImpact(e.target.value)}
                     placeholder={language === 'ta' ? 'எ.கா. நடக்க சிரமமாக உள்ளது, படுக்க முடியவில்லை...' : 'e.g., Unable to walk comfortably, difficulty sleeping...'}
-                    className="w-full text-sm p-3 rounded-xl border border-slate-300 bg-white"
+                    className="w-full text-sm p-3 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   />
                 </div>
               </div>
@@ -452,6 +488,9 @@ export default function PatientIntakePage() {
                     { key: 'suddenWeaknessOrSpeechLoss' as const, label: t.rfNeuro, rule: 'RF_NEURO_001' },
                     { key: 'uncontrolledBleeding' as const, label: t.rfBleed, rule: 'RF_HEM_001' },
                     { key: 'lossOfConsciousness' as const, label: t.rfFaint, rule: 'RF_NEURO_001' },
+                    { key: 'severeAllergicReaction' as const, label: t.rfAllergy, rule: 'RF_ALLERGY_001' },
+                    { key: 'seizureOrConvulsion' as const, label: t.rfSeizure, rule: 'RF_SEIZURE_001' },
+                    { key: 'suspectedPoisoningOrOverdose' as const, label: t.rfTox, rule: 'RF_TOX_001' },
                   ].map((rf) => (
                     <div
                       key={rf.key}
@@ -469,18 +508,37 @@ export default function PatientIntakePage() {
                           onChange={() => {}}
                           className="w-5 h-5 text-red-600 rounded-md border-slate-300 focus:ring-red-500 cursor-pointer"
                         />
-                        <span className="text-xs font-semibold">{rf.label}</span>
+                        <span className="text-xs font-semibold leading-snug">{rf.label}</span>
                       </div>
-                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">
+                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200 shrink-0 ml-2">
                         {rf.rule}
                       </span>
                     </div>
                   ))}
-                </div>
 
-                <p className="text-[11px] text-slate-500 italic text-center">
-                  {t.noneOfAbove}
-                </p>
+                  {/* Mutually Exclusive "None of these" option */}
+                  <div
+                    onClick={handleNoneOfAbove}
+                    className={`p-3.5 rounded-xl border cursor-pointer transition-all flex items-center justify-between mt-3 ${
+                      noneOfAboveSelected
+                        ? 'bg-emerald-50 border-emerald-400 text-emerald-950 shadow-xs'
+                        : 'bg-slate-50/80 border-slate-200 hover:bg-slate-100/80 text-slate-700'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <input
+                        type="checkbox"
+                        checked={noneOfAboveSelected}
+                        onChange={() => {}}
+                        className="w-5 h-5 text-emerald-600 rounded-md border-slate-300 focus:ring-emerald-500 cursor-pointer"
+                      />
+                      <span className="text-xs font-semibold">{t.noneOfAbove}</span>
+                    </div>
+                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-white text-emerald-700 border border-emerald-200 shrink-0 ml-2">
+                      SAFE_SCREEN
+                    </span>
+                  </div>
+                </div>
               </div>
             )}
 
@@ -512,7 +570,7 @@ export default function PatientIntakePage() {
                         onClick={() => toggleHistoryItem(item)}
                         className={`p-2.5 text-xs font-semibold rounded-xl border text-left transition-all ${
                           selectedHistory.includes(item)
-                            ? 'bg-teal-50 border-teal-500 text-teal-900 font-bold shadow-2xs'
+                            ? 'bg-blue-50 border-blue-500 text-blue-900 font-bold shadow-2xs'
                             : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                         }`}
                       >
@@ -525,7 +583,7 @@ export default function PatientIntakePage() {
                 {/* Optional Vitals Entry */}
                 <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
                   <span className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                    <Activity className="w-4 h-4 text-teal-600" />
+                    <Activity className="w-4 h-4 text-blue-600" />
                     {language === 'ta' ? 'உடலியல் அளவுகள் (தெரிந்தால் நிரப்பவும்):' : 'Vital Signs (If measured at clinic intake desk):'}
                   </span>
 
@@ -537,7 +595,7 @@ export default function PatientIntakePage() {
                         placeholder="120"
                         value={vitals.bpSystolic}
                         onChange={(e) => setVitals({ ...vitals, bpSystolic: e.target.value })}
-                        className="w-full text-xs p-2 rounded-lg border border-slate-300 bg-white"
+                        className="w-full text-xs p-2 rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       />
                     </div>
                     <div>
@@ -547,7 +605,7 @@ export default function PatientIntakePage() {
                         placeholder="80"
                         value={vitals.bpDiastolic}
                         onChange={(e) => setVitals({ ...vitals, bpDiastolic: e.target.value })}
-                        className="w-full text-xs p-2 rounded-lg border border-slate-300 bg-white"
+                        className="w-full text-xs p-2 rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       />
                     </div>
                     <div>
@@ -557,7 +615,7 @@ export default function PatientIntakePage() {
                         placeholder="98"
                         value={vitals.spo2}
                         onChange={(e) => setVitals({ ...vitals, spo2: e.target.value })}
-                        className="w-full text-xs p-2 rounded-lg border border-slate-300 bg-white"
+                        className="w-full text-xs p-2 rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       />
                     </div>
                     <div>
@@ -568,7 +626,7 @@ export default function PatientIntakePage() {
                         placeholder="37.0"
                         value={vitals.temp}
                         onChange={(e) => setVitals({ ...vitals, temp: e.target.value })}
-                        className="w-full text-xs p-2 rounded-lg border border-slate-300 bg-white"
+                        className="w-full text-xs p-2 rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       />
                     </div>
                   </div>
@@ -595,7 +653,7 @@ export default function PatientIntakePage() {
               type="button"
               onClick={handleNext}
               disabled={isSubmitting}
-              className="px-6 py-2.5 text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow-sm transition-all flex items-center gap-2 disabled:opacity-50"
+              className="px-6 py-2.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition-all flex items-center gap-2 disabled:opacity-50"
             >
               {isSubmitting ? (
                 <span>{t.submitting}</span>
@@ -616,7 +674,7 @@ export default function PatientIntakePage() {
         </div>
       ) : (
         /* Completion Screen */
-        <div className="bg-white rounded-2xl border border-[#E2E8E5] p-6 sm:p-8 shadow-card text-center space-y-6 animate-in zoom-in-95 duration-200">
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-card text-center space-y-6 animate-in zoom-in-95 duration-200">
           <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto shadow-xs">
             <CheckCircle2 className="w-10 h-10" />
           </div>
@@ -627,8 +685,8 @@ export default function PatientIntakePage() {
           </div>
 
           {/* Token Card */}
-          <div className="bg-slate-900 text-white p-6 rounded-2xl max-w-sm mx-auto shadow-elevated">
-            <span className="text-[11px] font-bold text-teal-400 uppercase tracking-widest block">
+          <div className="bg-slate-900 text-white p-6 rounded-2xl max-w-sm mx-auto shadow-elevated border border-slate-800">
+            <span className="text-[11px] font-bold text-cyan-400 uppercase tracking-widest block">
               {t.yourToken}
             </span>
             <div className="text-4xl font-black tracking-tight text-white my-2 font-mono">
@@ -659,7 +717,21 @@ export default function PatientIntakePage() {
               onClick={() => {
                 setTriageResult(null);
                 setCurrentStep(1);
+                setName('');
                 setChiefComplaint('');
+                setSelectedHistory([]);
+                setCustomHistory('');
+                setNoneOfAboveSelected(false);
+                setRedFlags({
+                  chestPainOrPressure: false,
+                  severeBreathlessness: false,
+                  suddenWeaknessOrSpeechLoss: false,
+                  uncontrolledBleeding: false,
+                  lossOfConsciousness: false,
+                  severeAllergicReaction: false,
+                  seizureOrConvulsion: false,
+                  suspectedPoisoningOrOverdose: false
+                });
               }}
               className="px-5 py-2.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all"
             >
@@ -668,7 +740,7 @@ export default function PatientIntakePage() {
 
             <Link
               href="/doctor"
-              className="px-6 py-2.5 text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow-sm transition-all flex items-center gap-1.5"
+              className="px-6 py-2.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition-all flex items-center gap-1.5"
             >
               {t.viewDoctorQueue}
               <ChevronRight className="w-4 h-4" />

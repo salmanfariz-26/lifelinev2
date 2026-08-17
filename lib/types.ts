@@ -34,13 +34,16 @@ export interface PatientIntakeInput {
     suddenWeaknessOrSpeechLoss: boolean;
     uncontrolledBleeding: boolean;
     lossOfConsciousness: boolean;
+    severeAllergicReaction: boolean;
+    seizureOrConvulsion: boolean;
+    suspectedPoisoningOrOverdose: boolean;
   };
   medicalHistory: string[];
   vitals?: VitalsData;
 }
 
 export interface RedFlagRuleResult {
-  ruleId: 'RF_CARD_001' | 'RF_NEURO_001' | 'RF_RESP_001' | 'RF_HEM_001' | string;
+  ruleId: 'RF_CARD_001' | 'RF_NEURO_001' | 'RF_RESP_001' | 'RF_HEM_001' | 'RF_ALLERGY_001' | 'RF_SEIZURE_001' | 'RF_TOX_001' | string;
   ruleName: string;
   description: string;
   triggered: boolean;
@@ -172,6 +175,9 @@ export interface MockScenario {
     suddenWeaknessOrSpeechLoss: boolean;
     uncontrolledBleeding: boolean;
     lossOfConsciousness: boolean;
+    severeAllergicReaction: boolean;
+    seizureOrConvulsion: boolean;
+    suspectedPoisoningOrOverdose: boolean;
   };
   medicalHistory: string[];
   vitals?: VitalsData;

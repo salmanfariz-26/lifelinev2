@@ -102,7 +102,7 @@ export default function DoctorOverrideModal({
         {/* Modal Header */}
         <div className="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-teal-100 text-teal-800">
+            <div className="p-2 rounded-lg bg-blue-100 text-blue-800">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
@@ -148,7 +148,7 @@ export default function DoctorOverrideModal({
             <select
               value={selectedDoctorId}
               onChange={(e) => setSelectedDoctorId(e.target.value)}
-              className="w-full text-sm p-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+              className="w-full text-sm p-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             >
               {INITIAL_DOCTOR_LIST.map((doc) => (
                 <option key={doc.id} value={doc.id}>
@@ -220,7 +220,7 @@ export default function DoctorOverrideModal({
               placeholder="e.g., Clinical bedside observation indicates acute abdominal guarding; escalating to Emergency for urgent surgical evaluation."
               rows={3}
               required
-              className="w-full text-sm p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+              className="w-full text-sm p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             />
           </div>
 
@@ -243,7 +243,7 @@ export default function DoctorOverrideModal({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2 text-sm font-bold bg-teal-600 hover:bg-teal-700 text-white rounded-xl shadow-sm transition-all flex items-center gap-2 disabled:opacity-50"
+              className="px-5 py-2 text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-sm transition-all flex items-center gap-2 disabled:opacity-50"
             >
               <Check className="w-4 h-4" />
               {isSubmitting ? 'Recording Override...' : 'Confirm & Log Override'}

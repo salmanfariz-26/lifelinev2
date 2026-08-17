@@ -16,11 +16,11 @@ export default function HomePage() {
     <div className="space-y-12 pb-16">
       
       {/* Hero Section */}
-      <section className="bg-white border-b border-[#E2E8E5] pt-12 pb-14 px-4 sm:px-6 lg:px-8">
+      <section className="bg-white border-b border-slate-200 pt-12 pb-14 px-4 sm:px-6 lg:px-8">
         <div className="max-w-5xl mx-auto text-center space-y-5">
           
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold shadow-2xs">
-            <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold shadow-2xs">
+            <span className="w-2 h-2 rounded-full bg-cyan-500 animate-pulse"></span>
             PS-S02 Hackathon Solution • LifeLine Prototype
           </div>
 
@@ -36,8 +36,8 @@ export default function HomePage() {
 
           {/* Architectural Mandate Callout */}
           <div className="bg-slate-900 text-white py-3 px-6 rounded-2xl max-w-xl mx-auto shadow-elevated border border-slate-800 flex items-center justify-center gap-3">
-            <ShieldCheck className="w-5 h-5 text-teal-400 shrink-0" />
-            <span className="text-sm font-black tracking-wide text-teal-300 uppercase">
+            <ShieldCheck className="w-5 h-5 text-cyan-400 shrink-0" />
+            <span className="text-sm font-black tracking-wide text-cyan-300 uppercase">
               "AI assists. Rules protect. Doctors decide."
             </span>
           </div>
@@ -48,10 +48,10 @@ export default function HomePage() {
             {/* Card 1: Patient PWA */}
             <Link 
               href="/patient"
-              className="group p-6 rounded-2xl bg-[#F0FAF8] border border-teal-200 hover:border-teal-400 hover:shadow-card transition-all flex flex-col justify-between space-y-4"
+              className="group p-6 rounded-2xl bg-gradient-to-br from-blue-50/70 to-cyan-50/40 border border-blue-200 hover:border-blue-400 hover:shadow-card transition-all flex flex-col justify-between space-y-4"
             >
               <div>
-                <div className="w-12 h-12 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-xs mb-3 group-hover:scale-105 transition-transform">
+                <div className="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs mb-3 group-hover:scale-105 transition-transform">
                   <Volume2 className="w-6 h-6" />
                 </div>
                 <h2 className="text-base font-bold text-slate-900">1. Patient Voice Intake</h2>
@@ -59,7 +59,7 @@ export default function HomePage() {
                   Bilingual (English / Tamil) low-literacy PWA with real-time waveform voice recording & speech confirmation.
                 </p>
               </div>
-              <div className="flex items-center gap-1.5 text-xs font-bold text-teal-700 group-hover:translate-x-1 transition-transform">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-blue-700 group-hover:translate-x-1 transition-transform">
                 <span>Launch Intake PWA</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </div>
@@ -68,11 +68,11 @@ export default function HomePage() {
             {/* Card 2: Doctor Realtime Queue */}
             <Link 
               href="/doctor"
-              className="group p-6 rounded-2xl bg-white border border-slate-200 hover:border-slate-400 hover:shadow-card transition-all flex flex-col justify-between space-y-4"
+              className="group p-6 rounded-2xl bg-white border border-slate-200 hover:border-blue-400 hover:shadow-card transition-all flex flex-col justify-between space-y-4"
             >
               <div>
                 <div className="w-12 h-12 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-xs mb-3 group-hover:scale-105 transition-transform">
-                  <Stethoscope className="w-6 h-6 text-teal-400" />
+                  <Stethoscope className="w-6 h-6 text-cyan-400" />
                 </div>
                 <h2 className="text-base font-bold text-slate-900">2. Doctor Queue Dashboard</h2>
                 <p className="text-xs text-slate-600 mt-1">
@@ -88,20 +88,20 @@ export default function HomePage() {
             {/* Card 3: 8-Scenario Benchmark Inspector */}
             <div 
               onClick={() => setIsBenchmarkDrawerOpen(true)}
-              className="group p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-teal-500 hover:shadow-card transition-all flex flex-col justify-between space-y-4 cursor-pointer"
+              className="group p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-blue-400 hover:shadow-card transition-all flex flex-col justify-between space-y-4 cursor-pointer"
             >
               <div>
-                <div className="w-12 h-12 rounded-xl bg-teal-800 text-white flex items-center justify-center shadow-xs mb-3 group-hover:scale-105 transition-transform">
-                  <Layers className="w-6 h-6 text-teal-300" />
+                <div className="w-12 h-12 rounded-xl bg-blue-900 text-white flex items-center justify-center shadow-xs mb-3 group-hover:scale-105 transition-transform">
+                  <Layers className="w-6 h-6 text-cyan-300" />
                 </div>
                 <h2 className="text-base font-bold text-slate-900">3. 8-Scenario Benchmark</h2>
                 <p className="text-xs text-slate-600 mt-1">
                   Interactive test drawer pre-configured with all 8 judging scenarios to verify Layer 1, 2, and 3 execution.
                 </p>
               </div>
-              <div className="flex items-center gap-1.5 text-xs font-bold text-teal-800 group-hover:translate-x-1 transition-transform">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-blue-800 group-hover:translate-x-1 transition-transform">
                 <span>Run 8 Test Cases</span>
-                <Play className="w-3.5 h-3.5 fill-teal-800" />
+                <Play className="w-3.5 h-3.5 fill-blue-800 text-blue-800" />
               </div>
             </div>
 
@@ -197,30 +197,30 @@ export default function HomePage() {
 
       {/* Mandatory Constraints Checklist */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-slate-900 text-white rounded-2xl p-6 sm:p-8 shadow-elevated">
+        <div className="bg-slate-900 text-white rounded-2xl p-6 sm:p-8 shadow-elevated border border-slate-800">
           <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5 text-teal-400" />
+            <CheckCircle2 className="w-5 h-5 text-cyan-400" />
             LifeLine Mandatory Safety Mandate Compliance
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div className="p-3 bg-slate-800/80 rounded-xl border border-slate-700">
-              <span className="font-bold text-teal-300 block mb-1">1. ZERO Diagnostic Outputs</span>
+              <span className="font-bold text-cyan-300 block mb-1">1. ZERO Diagnostic Outputs</span>
               <p className="text-slate-300">The system strictly forbids diagnostic naming ("You have pneumonia" is scrubbed & banned).</p>
             </div>
 
             <div className="p-3 bg-slate-800/80 rounded-xl border border-slate-700">
-              <span className="font-bold text-teal-300 block mb-1">2. ZERO Medication Suggestions</span>
+              <span className="font-bold text-cyan-300 block mb-1">2. ZERO Medication Suggestions</span>
               <p className="text-slate-300">No prescriptions, drug dosages, or pharmacy recommendations are ever generated.</p>
             </div>
 
             <div className="p-3 bg-slate-800/80 rounded-xl border border-slate-700">
-              <span className="font-bold text-teal-300 block mb-1">3. Strict Input Isolation</span>
+              <span className="font-bold text-cyan-300 block mb-1">3. Strict Input Isolation</span>
               <p className="text-slate-300">Untrusted patient text/voice input is sandboxed and checked for jailbreak prompt injection.</p>
             </div>
 
             <div className="p-3 bg-slate-800/80 rounded-xl border border-slate-700">
-              <span className="font-bold text-teal-300 block mb-1">4. 5-Line Structured Summary</span>
+              <span className="font-bold text-cyan-300 block mb-1">4. 5-Line Structured Summary</span>
               <p className="text-slate-300">Every decision produces Chief Complaint, Duration/Vitals, Red Flags, History, and Plain Rationale.</p>
             </div>
           </div>

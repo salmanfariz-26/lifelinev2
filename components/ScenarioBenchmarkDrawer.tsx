@@ -94,13 +94,13 @@ export default function ScenarioBenchmarkDrawer({
         {/* Top Header */}
         <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-teal-500/20 text-teal-400 border border-teal-500/30">
+            <div className="p-2 rounded-xl bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">
               <Layers className="w-5 h-5" />
             </div>
             <div>
               <h2 className="text-base font-bold flex items-center gap-2">
                 Live 8-Scenario Benchmark Test Suite
-                <span className="text-[10px] bg-teal-500/30 text-teal-300 font-mono px-2 py-0.5 rounded-md border border-teal-500/40">
+                <span className="text-[10px] bg-cyan-500/30 text-cyan-300 font-mono px-2 py-0.5 rounded-md border border-cyan-500/40">
                   PS-S02 Evaluator
                 </span>
               </h2>
@@ -111,7 +111,7 @@ export default function ScenarioBenchmarkDrawer({
             <button
               onClick={runAllScenarios}
               disabled={isRunningAll}
-              className="px-3.5 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-bold shadow-xs flex items-center gap-1.5 disabled:opacity-50 transition-all"
+              className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow-xs flex items-center gap-1.5 disabled:opacity-50 transition-all"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isRunningAll ? 'animate-spin' : ''}`} />
               {isRunningAll ? 'Evaluating All...' : 'Run All 8 Scenarios'}
@@ -126,18 +126,18 @@ export default function ScenarioBenchmarkDrawer({
         </div>
 
         {/* Score Matrix Banner */}
-        <div className="px-6 py-2.5 bg-teal-50 border-b border-teal-100 flex items-center justify-between text-xs">
+        <div className="px-6 py-2.5 bg-blue-50 border-b border-blue-100 flex items-center justify-between text-xs">
           <div className="flex items-center gap-4">
-            <span className="font-semibold text-teal-900">
+            <span className="font-semibold text-blue-900">
               Safety Verification Status:
             </span>
-            <span className="font-bold text-teal-800">
+            <span className="font-bold text-blue-800">
               {Object.keys(scenarioResults).length > 0
                 ? `${passedTestsCount} / ${MOCK_SCENARIOS.length} Tests Verified Passing`
                 : 'Ready to evaluate'}
             </span>
           </div>
-          <div className="text-[11px] text-teal-700 font-medium">
+          <div className="text-[11px] text-blue-700 font-medium">
             Zero-Diagnosis & Medication Isolation Enforced
           </div>
         </div>
@@ -158,7 +158,7 @@ export default function ScenarioBenchmarkDrawer({
                   onClick={() => setSelectedScenario(sc)}
                   className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
                     isSelected
-                      ? 'bg-white border-teal-500 shadow-sm ring-1 ring-teal-500'
+                      ? 'bg-white border-blue-500 shadow-sm ring-1 ring-blue-500'
                       : 'bg-white/80 border-slate-200 hover:bg-white hover:border-slate-300'
                   }`}
                 >
@@ -217,7 +217,7 @@ export default function ScenarioBenchmarkDrawer({
                   <button
                     onClick={() => runSingleScenario(selectedScenario)}
                     disabled={runningScenarioId === selectedScenario.id}
-                    className="px-3.5 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-lg shadow-xs flex items-center gap-1.5 transition-all disabled:opacity-50"
+                    className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow-xs flex items-center gap-1.5 transition-all disabled:opacity-50"
                   >
                     <Play className={`w-3.5 h-3.5 ${runningScenarioId === selectedScenario.id ? 'animate-pulse' : ''}`} />
                     {runningScenarioId === selectedScenario.id ? 'Executing...' : 'Run This Scenario'}
@@ -228,7 +228,7 @@ export default function ScenarioBenchmarkDrawer({
                       onClick={() => onInjectToQueue(currentResult)}
                       className="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-lg shadow-xs flex items-center gap-1.5 transition-all"
                     >
-                      <PlusCircle className="w-3.5 h-3.5 text-teal-400" />
+                      <PlusCircle className="w-3.5 h-3.5 text-cyan-400" />
                       Add to Live Queue
                     </button>
                   )}
@@ -243,7 +243,7 @@ export default function ScenarioBenchmarkDrawer({
                 </div>
                 <div>
                   <span className="text-slate-500 font-medium">Language:</span>
-                  <span className="ml-1.5 font-bold text-teal-700 uppercase">{selectedScenario.patient.language} (English / Tamil)</span>
+                  <span className="ml-1.5 font-bold text-blue-700 uppercase">{selectedScenario.patient.language} (English / Tamil)</span>
                 </div>
                 <div className="col-span-2">
                   <span className="text-slate-500 font-medium">Raw Chief Complaint:</span>
@@ -262,7 +262,7 @@ export default function ScenarioBenchmarkDrawer({
             {/* Pipeline Execution Trace */}
             <div className="space-y-3">
               <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-                <Cpu className="w-4 h-4 text-teal-600" />
+                <Cpu className="w-4 h-4 text-cyan-600" />
                 Pipeline Execution Trace (Layers 1 → 2 → 3)
               </h4>
 
@@ -362,22 +362,22 @@ export default function ScenarioBenchmarkDrawer({
                   </div>
 
                   {/* Final 5-Line Structured Summary Output */}
-                  <div className="p-4 rounded-xl bg-slate-900 text-white space-y-2">
-                    <h5 className="text-xs font-bold text-teal-300 uppercase tracking-wider">
+                  <div className="p-4 rounded-xl bg-slate-900 text-white space-y-2 border border-slate-800">
+                    <h5 className="text-xs font-bold text-cyan-300 uppercase tracking-wider">
                       Generated 5-Line Clinical Summary
                     </h5>
                     <div className="space-y-1 text-xs font-mono text-slate-200">
-                      <div><span className="text-teal-400">1. Chief Complaint:</span> {currentResult.summary.line1ChiefComplaint}</div>
-                      <div><span className="text-teal-400">2. Duration & Vitals:</span> {currentResult.summary.line2DurationAndVitals}</div>
-                      <div><span className="text-teal-400">3. Red Flags:</span> {currentResult.summary.line3RedFlags.join(', ')}</div>
-                      <div><span className="text-teal-400">4. History:</span> {currentResult.summary.line4RelevantHistory.join(', ')}</div>
-                      <div><span className="text-teal-400">5. Priority Rationale:</span> {currentResult.summary.line5PriorityRationale}</div>
+                      <div><span className="text-cyan-400">1. Chief Complaint:</span> {currentResult.summary.line1ChiefComplaint}</div>
+                      <div><span className="text-cyan-400">2. Duration & Vitals:</span> {currentResult.summary.line2DurationAndVitals}</div>
+                      <div><span className="text-cyan-400">3. Red Flags:</span> {currentResult.summary.line3RedFlags.join(', ')}</div>
+                      <div><span className="text-cyan-400">4. History:</span> {currentResult.summary.line4RelevantHistory.join(', ')}</div>
+                      <div><span className="text-cyan-400">5. Priority Rationale:</span> {currentResult.summary.line5PriorityRationale}</div>
                     </div>
                   </div>
                 </div>
               ) : (
                 <div className="p-8 text-center border-2 border-dashed border-slate-200 rounded-2xl">
-                  <Play className="w-8 h-8 text-teal-600 mx-auto mb-2 opacity-50" />
+                  <Play className="w-8 h-8 text-blue-600 mx-auto mb-2 opacity-50" />
                   <p className="text-sm font-semibold text-slate-700">Scenario Ready to Execute</p>
                   <p className="text-xs text-slate-500 mt-1">Click "Run This Scenario" or "Run All 8 Scenarios" above to trace the pipeline.</p>
                 </div>

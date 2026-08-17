@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { TriageResult, PriorityLevel } from '@/lib/types';
 import { generateInitialPatients, sortQueue, INITIAL_DOCTOR_LIST } from '@/lib/mockData';
+import { getPersistedQueue, clearPersistedQueue } from '@/lib/queueStore';
 import { AudioSynthesisService } from '@/lib/audioSynthesis';
 import DoctorOverrideModal from '@/components/DoctorOverrideModal';
 import ScenarioBenchmarkDrawer from '@/components/ScenarioBenchmarkDrawer';
@@ -22,20 +23,45 @@ export default function DoctorDashboardPage() {
   const [playingAudioId, setPlayingAudioId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Initialize Queue
+  // Initialize Queue — merges demo patients with any live-submitted patients
   useEffect(() => {
     async function loadQueue() {
       setIsLoading(true);
       try {
+        // Load the demo/seed patients
         const initial = await generateInitialPatients();
-        setPatients(initial);
+
+        // Load any patients submitted via the Patient Intake page
+        const persisted = getPersistedQueue();
+
+        // Merge, deduplicating by sessionId (seed patients take precedence)
+        const seedIds = new Set(initial.map(p => p.sessionId));
+        const newlySubmitted = persisted.filter(p => !seedIds.has(p.sessionId));
+
+        setPatients(sortQueue([...initial, ...newlySubmitted]));
       } catch (err) {
         console.error('Failed to load initial patients:', err);
       } finally {
         setIsLoading(false);
       }
     }
+
     loadQueue();
+
+    // Listen for patients submitted in OTHER browser tabs (cross-tab real-time updates)
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key !== 'lifeline_patient_queue_v1') return;
+      const persisted = getPersistedQueue();
+      setPatients(prev => {
+        const existingIds = new Set(prev.map(p => p.sessionId));
+        const newOnes = persisted.filter(p => !existingIds.has(p.sessionId));
+        if (newOnes.length === 0) return prev;
+        return sortQueue([...prev, ...newOnes]);
+      });
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
   }, []);
 
   // Audio briefing handler
@@ -105,9 +131,9 @@ export default function DoctorDashboardPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
       
       {/* Top Clinical Header & Controls */}
-      <div className="bg-white p-5 rounded-2xl border border-[#E2E8E5] shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-xs">
+          <div className="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs">
             <Stethoscope className="w-6 h-6" />
           </div>
           <div>
@@ -125,7 +151,7 @@ export default function DoctorDashboardPage() {
         <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
           {/* Active Clinician Selector */}
           <div className="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 text-xs">
-            <UserCheck className="w-4 h-4 text-teal-700" />
+            <UserCheck className="w-4 h-4 text-blue-700" />
             <select
               value={activeDoctor.id}
               onChange={(e) => {
@@ -143,9 +169,9 @@ export default function DoctorDashboardPage() {
           {/* Test Benchmark Drawer Trigger */}
           <button
             onClick={() => setIsBenchmarkDrawerOpen(true)}
-            className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl shadow-xs flex items-center gap-2 transition-all"
+            className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl shadow-xs flex items-center gap-2 transition-all border border-slate-800"
           >
-            <Layers className="w-4 h-4 text-teal-400" />
+            <Layers className="w-4 h-4 text-cyan-400" />
             <span>8-Scenario Test Suite</span>
           </button>
         </div>
@@ -155,7 +181,7 @@ export default function DoctorDashboardPage() {
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         
         {/* Total Active */}
-        <div className="bg-white p-4 rounded-xl border border-[#E2E8E5] shadow-2xs">
+        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
           <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Active</div>
           <div className="text-2xl font-black text-slate-900 mt-1">{totalCount}</div>
           <div className="text-[10px] text-slate-400 mt-0.5">Patients in clinic</div>
@@ -211,7 +237,7 @@ export default function DoctorDashboardPage() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-[#E2E8E5] shadow-card flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-card flex flex-col sm:flex-row items-center justify-between gap-3">
         {/* Priority Tabs */}
         <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl w-full sm:w-auto">
           {['ALL', 'EMERGENCY', 'SAME_DAY', 'ROUTINE'].map((pri) => (
@@ -237,7 +263,7 @@ export default function DoctorDashboardPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by token, name, complaint..."
-            className="w-full text-xs pl-9 pr-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+            className="w-full text-xs pl-9 pr-4 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
           />
         </div>
       </div>
@@ -249,7 +275,7 @@ export default function DoctorDashboardPage() {
             <span>Prioritized Queue (Emergency → Same-Day → Routine)</span>
             <span className="text-slate-400 font-normal">({filteredPatients.length} cases)</span>
           </div>
-          <span className="text-[11px] text-teal-700 font-semibold lowercase">
+          <span className="text-[11px] text-blue-700 font-semibold lowercase">
             sorted by clinical priority, then fifo timestamp
           </span>
         </div>
@@ -312,18 +338,18 @@ export default function DoctorDashboardPage() {
                       title="Play 30-Second Clinician Audio Briefing"
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs ${
                         isPlaying
-                          ? 'bg-slate-900 text-teal-300 animate-pulse'
+                          ? 'bg-slate-900 text-cyan-300 animate-pulse'
                           : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
                       }`}
                     >
                       {isPlaying ? (
                         <>
-                          <Square className="w-3.5 h-3.5 fill-teal-300 text-teal-300" />
+                          <Square className="w-3.5 h-3.5 fill-cyan-300 text-cyan-300" />
                           <span>Stop Briefing</span>
                         </>
                       ) : (
                         <>
-                          <Volume2 className="w-3.5 h-3.5 text-teal-600" />
+                          <Volume2 className="w-3.5 h-3.5 text-cyan-600" />
                           <span>30s Audio Brief</span>
                         </>
                       )}
@@ -346,7 +372,7 @@ export default function DoctorDashboardPage() {
                       onClick={() => setSelectedPatientForOverride(patient)}
                       className="px-3 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 shadow-2xs transition-colors flex items-center gap-1"
                     >
-                      <UserCheck className="w-3.5 h-3.5 text-teal-600" />
+                      <UserCheck className="w-3.5 h-3.5 text-blue-600" />
                       <span>Doctor Override</span>
                     </button>
                   </div>
@@ -427,7 +453,7 @@ export default function DoctorDashboardPage() {
                             ? 'bg-amber-100 text-amber-800 border border-amber-200'
                             : patient.decisionSource === 'DOCTOR_MANUAL_OVERRIDE'
                             ? 'bg-blue-100 text-blue-800 border border-blue-200'
-                            : 'bg-teal-50 text-teal-800 border border-teal-200'
+                            : 'bg-blue-50 text-blue-800 border border-blue-200'
                         }`}>
                           Source: {patient.decisionSource}
                         </span>
