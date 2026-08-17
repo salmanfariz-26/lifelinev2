@@ -1,10 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import VoiceRecorder from '@/components/VoiceRecorder';
 import { LanguageCode, PatientIntakeInput, TriageResult } from '@/lib/types';
 import { HybridTriageEngine } from '@/lib/triageEngine';
 import { addToPersistedQueue } from '@/lib/queueStore';
+import { generateAnonymousPatientId, generateQueueId } from '@/lib/supabase/auth';
 import { 
   HeartPulse, ShieldAlert, ArrowRight, ArrowLeft, Check, 
   Sparkles, AlertCircle, Volume2, User, Clock, Heart, 
@@ -12,7 +14,18 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 
-export default function PatientIntakePage() {
+function PatientIntakeForm() {
+  const searchParams = useSearchParams();
+  const [anonymousId, setAnonymousId] = useState('');
+  const [queueId, setQueueId] = useState('');
+
+  useEffect(() => {
+    const qParamAnon = searchParams.get('anonymousId');
+    const qParamQueue = searchParams.get('queueId');
+    setAnonymousId(qParamAnon || generateAnonymousPatientId());
+    setQueueId(qParamQueue || generateQueueId());
+  }, [searchParams]);
+
   const [language, setLanguage] = useState<LanguageCode>('en');
   const [currentStep, setCurrentStep] = useState<number>(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -54,12 +67,12 @@ export default function PatientIntakePage() {
   // Localization Dictionary
   const t = {
     en: {
-      title: 'Clinic Safe Intake & Triage',
-      subtitle: 'Voice-First Healthcare Registration',
-      disclaimer: 'ⓘ LifeLine does not provide a diagnosis. Your information will be reviewed by clinic staff.',
-      stepProgress: (curr: number, total: number) => `Question ${curr} of approximately ${total}`,
+      title: 'Patient Intake & Triage Registration',
+      subtitle: 'Voice-Guided & Text Registration',
+      disclaimer: 'ⓘ LifeLine assists clinic staff in organizing patient intake and priority. It does not provide a medical diagnosis or prescribe treatment. All cases are reviewed by attending healthcare professionals.',
+      stepProgress: (curr: number, total: number) => `Question ${curr} of ${total}`,
       languageToggle: 'தமிழ் (Tamil)',
-      patientDetails: 'Patient Basic Information',
+      patientDetails: 'Patient Information',
       nameLabel: 'Full Name (Optional)',
       ageLabel: 'Age (Years)',
       sexLabel: 'Sex',
@@ -67,15 +80,15 @@ export default function PatientIntakePage() {
       female: 'Female',
       other: 'Other',
       step1Title: '1. Chief Complaint',
-      step1Subtitle: 'What brings you to the clinic today? Speak or type in your words.',
+      step1Subtitle: 'What symptoms or health concern brings you to the clinic today?',
       step2Title: '2. Duration of Symptoms',
       step2Subtitle: 'How long have you been experiencing these symptoms?',
       step3Title: '3. Severity & Impact',
       step3Subtitle: 'How severe is your discomfort? (1 = Mild, 10 = Severe)',
-      step4Title: '4. Critical Red-Flag Safety Screen',
-      step4Subtitle: 'Do you have any of these urgent warning signs right now?',
+      step4Title: '4. Critical Warning Sign Screening',
+      step4Subtitle: 'Please select if you are experiencing any of these acute warning signs right now:',
       step5Title: '5. Medical History & Vitals (Optional)',
-      step5Subtitle: 'Any past medical conditions or vital signs recorded?',
+      step5Subtitle: 'Any existing medical conditions or recorded vital signs?',
       rfChest: 'Chest pain, tightness, or pressure radiating to arm/jaw',
       rfBreath: 'Severe breathing difficulty or inability to speak full sentences',
       rfNeuro: 'Sudden weakness in face/arm, slurred speech, or loss of balance',
@@ -87,21 +100,21 @@ export default function PatientIntakePage() {
       noneOfAbove: 'None of these critical symptoms apply to me',
       nextButton: 'Continue',
       backButton: 'Back',
-      submitButton: 'Submit for Clinical Triage',
-      submitting: 'Evaluating Safety Rules...',
-      completedTitle: 'Intake Completed & Triaged',
+      submitButton: 'Submit for Clinical Review',
+      submitting: 'Processing clinical registration...',
+      completedTitle: 'Registration Completed & Queued',
       yourToken: 'Your Clinic Token Number',
-      queueStatus: 'You are registered in the Clinic Realtime Queue.',
-      emergencyAlert: '🚨 CRITICAL WARNING: Immediate Emergency Care Indicated. Please notify the triage nurse immediately!',
+      queueStatus: 'You are registered in the clinic priority queue.',
+      emergencyAlert: '🚨 CRITICAL WARNING: Immediate Emergency Care Indicated. Please notify the triage nurse or attending staff immediately!',
       sameDayNote: '⏱ Your case is designated for prompt same-day medical review.',
       routineNote: '✓ Your case has been queued for scheduled consultation.',
       viewDoctorQueue: 'Open Doctor Realtime Queue'
     },
     ta: {
-      title: 'பாதுகாப்பான மருத்துவமனை பதிவு',
-      subtitle: 'குரல் வழி உடனடி சிகிச்சை வகைப்படுத்தல்',
-      disclaimer: 'ⓘ LifeLine மருத்துவ நோய் கண்டறிதலை வழங்காது. உங்கள் விவரங்களை மருத்துவர் பரிசீலிப்பார்.',
-      stepProgress: (curr: number, total: number) => `கேள்வி ${curr} / மொத்தம் ${total}`,
+      title: 'மருத்துவமனை நோயாளி பதிவு',
+      subtitle: 'குரல் வழி மற்றும் நேரடி பதிவு',
+      disclaimer: 'ⓘ LifeLine நோயாளிகளின் பதிவை வரிசைப்படுத்த உதவுகிறது. இது மருத்துவ நோய் கண்டறிதலை வழங்காது. உங்கள் விவரங்களை மருத்துவர் பரிசீலிப்பார்.',
+      stepProgress: (curr: number, total: number) => `கேள்வி ${curr} / ${total}`,
       languageToggle: 'English',
       patientDetails: 'நோயாளி அடிப்படை விவரங்கள்',
       nameLabel: 'முழு பெயர் (விருப்பத்திற்குரியது)',
@@ -132,7 +145,7 @@ export default function PatientIntakePage() {
       nextButton: 'அடுத்து',
       backButton: 'பின்செல்க',
       submitButton: 'பதிவைச் சமர்ப்பிக்கவும்',
-      submitting: 'பாதுகாப்பு விதிகள் சோதிக்கப்படுகின்றன...',
+      submitting: 'பதிவு சரிபார்க்கப்படுகிறது...',
       completedTitle: 'பதிவு வெற்றிகரமாக முடிந்தது',
       yourToken: 'உங்கள் டோக்கன் எண்',
       queueStatus: 'மருத்துவர் பார்வைக்கு பதிவு அனுப்பப்பட்டது.',
@@ -196,7 +209,8 @@ export default function PatientIntakePage() {
     }
 
     const payload: PatientIntakeInput = {
-      name: name.trim() || undefined,
+      id: anonymousId || undefined,
+      name: name.trim() || anonymousId || undefined,
       age: Number(age) || 30,
       sex,
       language,
@@ -216,25 +230,36 @@ export default function PatientIntakePage() {
     };
 
     try {
-      // Evaluate via Hybrid Triage Engine
+      // 1. Evaluate via existing Hybrid Triage Engine
       const result = await HybridTriageEngine.evaluateIntake(payload);
+      if (anonymousId) {
+        result.patientId = anonymousId;
+        result.patient.name = anonymousId;
+      }
+      if (queueId) {
+        result.tokenNumber = queueId;
+      }
 
-      // Persist to shared localStorage queue so the Doctor Dashboard
-      // can immediately display this patient after navigation.
+      // 2. Persist to shared localStorage queue as cross-tab fallback
       addToPersistedQueue(result);
 
-      setTriageResult(result);
-
-      // Also fire-and-forget to the API route (for audit / future DB integration)
+      // 3. Persist to PostgreSQL / Supabase queue API
       try {
-        await fetch('/api/triage', {
+        await fetch('/api/queue', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({
+            anonymousPatientId: anonymousId || result.patientId,
+            queueId: queueId || result.tokenNumber,
+            triageResult: result,
+            sessionId: result.sessionId,
+          })
         });
       } catch (e) {
         console.warn('API sync fallback handled locally:', e);
       }
+
+      setTriageResult(result);
     } finally {
       setIsSubmitting(false);
     }
@@ -470,7 +495,7 @@ export default function PatientIntakePage() {
               </div>
             )}
 
-            {/* STEP 4: Red-Flag Screenings (Layer 1 Protection) */}
+            {/* STEP 4: Critical Warning Sign Screening */}
             {currentStep === 4 && (
               <div className="space-y-4 animate-in fade-in duration-150">
                 <div>
@@ -483,14 +508,14 @@ export default function PatientIntakePage() {
 
                 <div className="space-y-2.5">
                   {[
-                    { key: 'chestPainOrPressure' as const, label: t.rfChest, rule: 'RF_CARD_001' },
-                    { key: 'severeBreathlessness' as const, label: t.rfBreath, rule: 'RF_RESP_001' },
-                    { key: 'suddenWeaknessOrSpeechLoss' as const, label: t.rfNeuro, rule: 'RF_NEURO_001' },
-                    { key: 'uncontrolledBleeding' as const, label: t.rfBleed, rule: 'RF_HEM_001' },
-                    { key: 'lossOfConsciousness' as const, label: t.rfFaint, rule: 'RF_NEURO_001' },
-                    { key: 'severeAllergicReaction' as const, label: t.rfAllergy, rule: 'RF_ALLERGY_001' },
-                    { key: 'seizureOrConvulsion' as const, label: t.rfSeizure, rule: 'RF_SEIZURE_001' },
-                    { key: 'suspectedPoisoningOrOverdose' as const, label: t.rfTox, rule: 'RF_TOX_001' },
+                    { key: 'chestPainOrPressure' as const, label: t.rfChest },
+                    { key: 'severeBreathlessness' as const, label: t.rfBreath },
+                    { key: 'suddenWeaknessOrSpeechLoss' as const, label: t.rfNeuro },
+                    { key: 'uncontrolledBleeding' as const, label: t.rfBleed },
+                    { key: 'lossOfConsciousness' as const, label: t.rfFaint },
+                    { key: 'severeAllergicReaction' as const, label: t.rfAllergy },
+                    { key: 'seizureOrConvulsion' as const, label: t.rfSeizure },
+                    { key: 'suspectedPoisoningOrOverdose' as const, label: t.rfTox },
                   ].map((rf) => (
                     <div
                       key={rf.key}
@@ -510,8 +535,12 @@ export default function PatientIntakePage() {
                         />
                         <span className="text-xs font-semibold leading-snug">{rf.label}</span>
                       </div>
-                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200 shrink-0 ml-2">
-                        {rf.rule}
+                      <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border shrink-0 ml-2 ${
+                        redFlags[rf.key]
+                          ? 'bg-red-200 text-red-900 border-red-300 font-bold'
+                          : 'bg-slate-100 text-slate-500 border-slate-200'
+                      }`}>
+                        {redFlags[rf.key] ? 'Selected' : 'Warning Sign'}
                       </span>
                     </div>
                   ))}
@@ -534,8 +563,8 @@ export default function PatientIntakePage() {
                       />
                       <span className="text-xs font-semibold">{t.noneOfAbove}</span>
                     </div>
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-white text-emerald-700 border border-emerald-200 shrink-0 ml-2">
-                      SAFE_SCREEN
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white text-emerald-700 border border-emerald-200 shrink-0 ml-2">
+                      Clear / None
                     </span>
                   </div>
                 </div>
@@ -752,3 +781,12 @@ export default function PatientIntakePage() {
     </div>
   );
 }
+
+export default function PatientIntakePage() {
+  return (
+    <Suspense fallback={<div className="max-w-3xl mx-auto px-4 py-12 text-center text-slate-500"><div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div><p className="text-xs font-semibold">Loading patient intake...</p></div>}>
+      <PatientIntakeForm />
+    </Suspense>
+  );
+}
+

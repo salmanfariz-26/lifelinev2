@@ -52,3 +52,12 @@ body {
 .waveform-bar {
   transition: height 0.08s ease-in-out;
 }
+
+/*
+ * Login page: hide the nav banner, auth nav, and footer.
+ * Detects when the body contains a login-page element.
+ * The login page renders <main> directly without nav chrome.
+ */
+body:has(.login-page-root) .login-hide {
+  display: none !important;
+}

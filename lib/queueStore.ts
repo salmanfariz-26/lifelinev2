@@ -48,6 +48,20 @@ export function addToPersistedQueue(result: TriageResult): void {
 }
 
 /**
+ * Removes a specific patient case from the shared persisted queue by sessionId or patientId.
+ */
+export function removeFromPersistedQueue(id: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const current = getPersistedQueue();
+    const updated = current.filter(p => p.sessionId !== id && p.patientId !== id && p.patient?.id !== id);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  } catch (e) {
+    console.warn('LifeLine queueStore: Failed to remove patient record.', e);
+  }
+}
+
+/**
  * Clears only dynamically submitted patients (does NOT affect mock seed data).
  * Called when explicitly resetting the demo queue.
  */

@@ -92,6 +92,7 @@ export default function ScenarioBenchmarkDrawer({
       <div className="w-full max-w-4xl bg-white h-full shadow-2xl flex flex-col border-l border-slate-200 animate-in slide-in-from-right duration-200">
         
         {/* Top Header */}
+        {/* Drawer Header */}
         <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-xl bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">
@@ -99,12 +100,12 @@ export default function ScenarioBenchmarkDrawer({
             </div>
             <div>
               <h2 className="text-base font-bold flex items-center gap-2">
-                Live 8-Scenario Benchmark Test Suite
+                Clinical Case Scenario Simulator
                 <span className="text-[10px] bg-cyan-500/30 text-cyan-300 font-mono px-2 py-0.5 rounded-md border border-cyan-500/40">
-                  PS-S02 Evaluator
+                  Validation Suite
                 </span>
               </h2>
-              <p className="text-xs text-slate-400">Verifying Layer 1 Hardcoded Rules, Layer 2 LLM, and Layer 3 Guardrails</p>
+              <p className="text-xs text-slate-400">Standardized case validation verifying critical safety pathways & triage protocols</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -114,7 +115,7 @@ export default function ScenarioBenchmarkDrawer({
               className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow-xs flex items-center gap-1.5 disabled:opacity-50 transition-all"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isRunningAll ? 'animate-spin' : ''}`} />
-              {isRunningAll ? 'Evaluating All...' : 'Run All 8 Scenarios'}
+              {isRunningAll ? 'Evaluating All...' : 'Run All Scenarios'}
             </button>
             <button
               onClick={onClose}
@@ -129,16 +130,16 @@ export default function ScenarioBenchmarkDrawer({
         <div className="px-6 py-2.5 bg-blue-50 border-b border-blue-100 flex items-center justify-between text-xs">
           <div className="flex items-center gap-4">
             <span className="font-semibold text-blue-900">
-              Safety Verification Status:
+              Clinical Validation Status:
             </span>
             <span className="font-bold text-blue-800">
               {Object.keys(scenarioResults).length > 0
-                ? `${passedTestsCount} / ${MOCK_SCENARIOS.length} Tests Verified Passing`
+                ? `${passedTestsCount} / ${MOCK_SCENARIOS.length} Cases Verified Consistent`
                 : 'Ready to evaluate'}
             </span>
           </div>
           <div className="text-[11px] text-blue-700 font-medium">
-            Zero-Diagnosis & Medication Isolation Enforced
+            Clinical Safety & Governance Verified
           </div>
         </div>
 
